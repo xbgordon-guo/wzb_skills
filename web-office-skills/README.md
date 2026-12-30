@@ -128,6 +128,24 @@ Windows 实例支持从侧边目录浏览电脑文件，预览受支持的内容
 
 以上变量由服务进程读取。文件分页和工具摘录不需要额外开关。升级后请刷新旧网页，避免旧数字游标与新消息 ID 接口不兼容。
 
+## 本 fork：本机 Codex / OpenCode CLI 直连适配
+
+安装器会把 `tools/` 一并部署到工作根，并把绝对路径写入 `workspace.json` 的 `cliPaths`，首次安装后即可直接调用本机两个 CLI：
+
+- `tools/codex-proxy`：启动 Codex（含官方账户的 `codex app-server`）时自动注入本机代理 `127.0.0.1:7890`（可用 `OFFICE_CODEX_*` 环境变量覆盖），并把本机 `~/.codex/auth.json` 复制到 Office 隔离的 `CODEX_HOME`、移除 `cli_auth_credentials_store="ephemeral"`。因此**直接复用本机已登录的 ChatGPT 官方账户**，无需在网页重新做设备认证；服务启动时会自动把官方账户服务标记为已配置。
+- `tools/opencode-claude-bridge.mjs`：把 Web Office 的 Claude Code 执行器协议转换为本机 `opencode run --format json`，复用 `~/.config/opencode/opencode.jsonc` 的 provider/model 配置（可用 `OFFICE_OPENCODE_CONFIG` 指定其他路径），支持会话续接、图片附件与 `office_*` 团队工具。`Opencode` 伙伴在界面上借用 `Claude Code` 执行器槽位，实际执行的是本机 `opencode` CLI。
+
+使用前准备：
+
+- 本机已安装并登录 `codex`（`/root/.codex/auth.json`，`auth_mode=chatgpt`）；本机代理 `127.0.0.1:7890` 可访问官方端点（默认值，可用 `OFFICE_CODEX_HTTP_PROXY` 等覆盖）。
+- 本机已安装 `opencode`，且 `~/.config/opencode/opencode.jsonc` 已配置可用的 provider/model（如 `火山AI网关/volcengine/deepseek-v4.1-flash`）。
+- Web 端在「我的模型服务」中创建服务并绑定伙伴：
+  - `Codex` 伙伴：新建 Codex 服务，认证方式选 **账户认证**（服务 URL 留空），模型从官方目录选择（如 `gpt-6.2-sol`），思考档位按需（如 `high`）。
+  - `Opencode` 伙伴：新建 **Claude Code** 厂商服务（API Key 模式），服务 URL/API Key 填本机 opencode 配置中的网关（用于模型目录读取），模型选 `volcengine/deepseek-v4.1-flash`；实际执行走本机 opencode 配置。
+- 委派：给 `Codex` 下发任务时，让它先调 `office_status` 再用 `office_delegate` 委派给 Opencode；也可直接与 `Opencode` 对话。
+
+本 fork 的源码差异：Codex 0.180 下将 office MCP 工具审批设为 `approve`；修复账户模式复用常驻 `team-mcp` 进程时旧运行令牌导致的 `invalid_run_capability`（改为每次任务写入 `office-team-token` 文件并由 `team-mcp` 动态读取）；新增启动时探测官方账户服务。已知限制：`Opencode` 界面仍显示 Claude Code 文案；`Opencode` 与网关服务的 API Key 仅存运行期内存，服务重启后需重填（Codex 官方账户无需）。
+
 ## 从哪里开始
 
 首次使用先选择自己的工作目录和默认界面，再由 [SKILL.md](SKILL.md) 按脚本流程安装。已有安装继续使用保存的工作根，避免重装覆盖。应用状态、项目、缓存、临时文件和产物均留在该根内。

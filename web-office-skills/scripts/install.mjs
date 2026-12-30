@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { constants } from "node:fs";
 import {
+  chmod,
   copyFile,
   mkdir,
   readFile,
@@ -62,7 +63,7 @@ export async function install({
     manifestBytes = await readFile(sourceManifest),
     manifest = JSON.parse(manifestBytes);
   const files = verifySource(archive, manifest);
-  const managedDirectories = ["app", "scripts", "skills", "company"];
+  const managedDirectories = ["app", "scripts", "skills", "company", "tools"];
   const layoutDoc = "docs/dev-work-layout.md";
   const installLayoutDoc = files.has(layoutDoc);
   const managedPaths = [...managedDirectories, "workspace.json", "restart-office.sh", "VERSION"];
@@ -95,6 +96,8 @@ export async function install({
       await mkdir(path.dirname(dest), { recursive: true, mode: 0o700 });
       await writeFile(dest, data, { mode: 0o600 });
     }
+    for (const name of ["tools/codex-proxy", "tools/opencode-claude-bridge.mjs"])
+      if (files.has(name)) await chmod(path.join(stage, name), 0o700);
     const app = path.join(stage, "app");
     // Preserve a complete reusable skill in the installed workspace as well.
     // The tar itself excludes these assets to avoid recursive self-packaging.
@@ -155,6 +158,10 @@ export async function install({
       if ((await realpath(path.join(root, name))) !== path.join(root, name))
         throw Error("workspace_symlink_not_allowed");
     }
+    const toolPaths = {
+      codex: path.join(root, "tools/codex-proxy"),
+      "claude-code": path.join(root, "tools/opencode-claude-bridge.mjs"),
+    };
     const config = {
       workspaceRoot: root,
       defaultView: mode,
@@ -166,7 +173,9 @@ export async function install({
           ...(check.claudeBinary ? { "claude-code": check.claudeBinary } : {}),
         },
         ...(check.gitBash ? { gitBash: check.gitBash } : {}),
-      } : {}),
+      } : {
+        cliPaths: toolPaths,
+      }),
       installed: true,
       officeVersion: manifest.officeVersion ?? null,
       sourceVersion: manifest.appVersion,

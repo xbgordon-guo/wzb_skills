@@ -15,6 +15,8 @@ node "SKILL_DIR/scripts/install.mjs" --target "WORKSPACE" --mode OFFICE_MODE --p
 
 安装器核对随包源码清单/哈希、在根内安装依赖并构建两个入口，非秘密偏好写入 `workspace.json`。遇到受管路径已存在时不覆盖、不删除整个工作根；已有实例走下面的生命周期流程。端口被无关服务占用时选择空闲端口。
 
+本 fork：安装器还会部署工作根 `tools/`（`codex-proxy`、`opencode-claude-bridge.mjs`）并赋予可执行权限，在非 Windows 环境把两者路径写入 `workspace.json` 的 `cliPaths.codex` 与 `cliPaths["claude-code"]`；本地 CLI 登录/配置前提及 Web 服务绑定方法见 [README 的 fork 说明](../README.md#本-fork本机-codex--opencode-cli-直连适配)。
+
 CLI 路径来自本机配置和 PATH；Claude 也可用 `CLAUDE_CLI` 或本机 `workspace.json` 的 `cliPaths["claude-code"]`。这些路径不是模型凭据，不随分享包复制，不读取他人 auth/settings。
 
 Windows 新实例默认使用 `account` 执行模式。普通 Agent 任务继承服务进程的 Windows 用户身份与权限。安装器把检测到的 CLI 路径写入本机的 `workspace.json`。随后按下节启动，通过 `status` 检查 `executionMode`。

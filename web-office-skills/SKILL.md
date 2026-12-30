@@ -15,6 +15,8 @@ metadata:
 
 支持原生 Windows、macOS 和 Linux，统一使用 Node.js 安装。首次安装确定**工作根目录**和默认界面 `office`（任务动画）或 `chat`（极简对话），然后按[首次安装流程](references/workflows.md#首次安装)执行。已有实例沿用其 `workspace.json`。
 
+本 fork 的安装器会自动安装 `tools/codex-proxy`（复用本机 Codex 官方登录并注入本机代理）与 `tools/opencode-claude-bridge.mjs`（让 Claude Code 执行器槽位实际调用本机 `opencode` CLI），并在非 Windows 环境的 `workspace.json` 中写入对应 `cliPaths`；本地 CLI 前提与 Web 模型服务配置见 [README.md](README.md#本-fork本机-codex--opencode-cli-直连适配)。
+
 工作根同时是部署根和所有任务根，状态、项目、缓存、下载、临时文件和产物均留在其中。首次按 workflows 执行 doctor、install、start、pair。遇到已有无关文件或受管路径冲突先检查，不能删除整个目录；端口冲突换空闲端口，不停止无关服务。
 
 已有安装先读取 `workspace.json`，沿用其根与偏好，不重新选择或覆盖安装。启动、状态、配对、停止、日志清理、构建、前端发布、更新/回滚、打包和核验都走对应脚本。仅构建或核验的请求不等于发布授权；在既有授权范围内完成具体工作，不重复索要已给过的选择。

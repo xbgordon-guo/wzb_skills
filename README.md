@@ -37,6 +37,7 @@
 - **模型服务**：在「我的模型服务」统一管理，明确选择 Codex 或 Claude Code，支持 API Key 与官方账户两种认证；Claude Code 单独提供 1M 长上下文手动勾选项。
 - **独立会话与公司知识库**：每位伙伴有独立会话列表，历史和线程映射保存在工作根内、重启保留；知识库按伙伴分组，支持搜索、分类筛选和分段读取。
 - **阅读、输入和图片**：回复支持 Markdown 渲染与代码块复制，Enter 发送 / Alt+Enter 换行，支持图片上传、粘贴和拖入（PNG/JPEG/WebP，每张 ≤5 MiB）。
+- **本 fork 本地 CLI 适配**：安装包自带 `tools/codex-proxy` 与 `tools/opencode-claude-bridge.mjs`，安装时自动写入 `cliPaths`；Web 可直接复用本机已登录的 Codex 官方 ChatGPT 账号，并让 `Opencode` 伙伴实际调用本机 `opencode` CLI（含委派令牌与 Codex 0.180 审批兼容修复）。详见 [web-office-skills/README.md](web-office-skills/README.md#本-fork本机-codex--opencode-cli-直连适配)。
 
 样例：
 
